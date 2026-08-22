@@ -1,0 +1,56 @@
+# SearXNG configuration for programmatic JSON access.
+#
+# Three settings actually matter here; everything else is stock:
+#
+#   search.formats        must include `json`, or every API call gets a 403.
+#                         The shipped default is `[html]` only, and there is no
+#                         environment variable for it — it has to be YAML.
+#   server.limiter        must be false. With the limiter on, SearXNG allows
+#                         only 4 non-HTML requests per IP per hour and rejects
+#                         any client whose Accept / Accept-Language /
+#                         User-Agent headers look automated.
+#   server.secret_key     must not be the literal "ultrasecretkey" or the
+#                         process exits at import. setup.sh generates one.
+#
+# `use_default_settings: true` is load-bearing: without it this file *replaces*
+# the defaults wholesale and you lose every engine.
+
+use_default_settings: true
+
+server:
+  # Overridden by the SEARXNG_SECRET environment variable in docker-compose.
+  secret_key: "ultrasecretkey"
+  limiter: false
+  public_instance: false
+  # Off so thumbnails come back as real URLs instead of /image_proxy?... links
+  # that would have to be resolved back through this instance.
+  image_proxy: false
+
+search:
+  formats:
+    - html
+    - json
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "en-US"
+  # Give slow engines room; the MCP server has its own timeout on top.
+  max_page: 3
+
+ui:
+  static_use_hash: true
+
+# Engine tuning. The stock set is fine to start with; disable what you do not
+# want queried, or set `disabled: false` on extras you do.
+#
+# engines:
+#   - name: google
+#     disabled: false
+#   - name: wikidata
+#     disabled: true
+
+outgoing:
+  request_timeout: 6.0
+  max_request_timeout: 12.0
+  pool_connections: 100
+  pool_maxsize: 20
+  enable_http2: true

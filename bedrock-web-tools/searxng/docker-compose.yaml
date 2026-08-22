@@ -1,0 +1,39 @@
+# Minimal SearXNG for programmatic JSON access from the web tools MCP server.
+#
+# Deliberately omits the pieces the upstream compose file ships for public
+# instances: no Caddy/TLS (we bind to loopback), and no Valkey (it exists only
+# to back the rate limiter, which we turn off).
+#
+# Run:  ./setup.sh   (generates the secret, then brings this up)
+# or:   docker compose up -d
+name: searxng
+
+services:
+  core:
+    container_name: searxng-core
+    image: docker.io/searxng/searxng:latest
+    restart: unless-stopped
+    ports:
+      # Loopback only. This instance has no authentication; do not expose it.
+      - "127.0.0.1:${SEARXNG_PORT:-8080}:8080"
+    environment:
+      SEARXNG_SECRET: "${SEARXNG_SECRET:?run ./setup.sh first, or set SEARXNG_SECRET}"
+      SEARXNG_BASE_URL: "http://localhost:${SEARXNG_PORT:-8080}/"
+      SEARXNG_LIMITER: "false"
+      SEARXNG_PUBLIC_INSTANCE: "false"
+    volumes:
+      - ./config/:/etc/searxng/
+      - core-data:/var/cache/searxng/
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          wget -q -O /dev/null
+          'http://127.0.0.1:8080/search?q=healthcheck&format=json' || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  core-data:

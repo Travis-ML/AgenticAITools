@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "web": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["-m", "web_tools.server"],
+      "env": {
+        "PYTHONPATH": "/ABSOLUTE/PATH/TO/bedrock-web-tools",
+        "SEARXNG_URL": "${SEARXNG_URL:-http://127.0.0.1:8080}",
+        "AWS_REGION": "${AWS_REGION:-us-east-1}",
+        "WEB_TOOLS_BEDROCK_MODEL_ID": "${WEB_TOOLS_BEDROCK_MODEL_ID:-us.anthropic.claude-3-5-haiku-20241022-v1:0}",
+        "WEB_TOOLS_MAX_RESULTS": "10",
+        "WEB_TOOLS_LOG_LEVEL": "WARNING"
+      }
+    }
+  }
+}
